@@ -7,84 +7,106 @@ description: Use when a Pd audio patch misbehaves — no sound, clicks or crackl
 
 Use this when the user says a patch is silent, clicks, crackles, distorts, has a
 DC offset, uses too much CPU, or behaves differently after adding `[block~]`,
-`[switch~]` or a subpatch. Work through the causes in order and show the user
-what each check rules out. Cite the excerpts from `search_docs`; this file is a
-procedure, not a source.
+`[switch~]` or a subpatch. This file is a **procedure, not a source**: it tells
+you what to check and what to search for. Nothing in it may be stated to the
+user as fact unless an excerpt you retrieved in this answer says it.
+
+## The grounding rule
+
+For every sentence about how Pd behaves, one of these must hold:
+
+1. An excerpt returned by `search_docs` in this answer states it — then cite
+   that excerpt's `Source:` URL, copied exactly.
+2. No excerpt states it — then either leave it out, or say plainly that it is
+   your own suggestion / general DSP practice and attach **no** citation.
+
+Never type a URL, section number or page from memory. Never cite an excerpt
+for a claim it does not make, even if it is on the same topic. An uncited,
+clearly labelled suggestion is better than a citation that does not support
+the sentence. If a search for an anchor below returns nothing that states the
+point, do not make the point as fact.
 
 ## Triage, in this order
 
-1. **Is it running at all?** DSP on, `[dac~]` connected, audio settings sane, and
-   the run's console output (when `run_patch` is available) free of errors. A
-   patch that loads silently is usually not a DSP bug yet.
-2. **Signal or control?** `[inlet]`/`[outlet]` carry control messages and
-   `[inlet~]`/`[outlet~]` carry signals; a signal outlet only takes signals
-   (Subpatches). Check whether the value that never arrives is a float where a
-   signal is expected, or the reverse. `[inlet~]` is the documented exception:
-   inside the subpatch it also has a right outlet that carries control messages.
-3. **Reblocking.** `[block~]` and `[switch~]` set block size, overlap and
-   up/downsampling for a window and its subwindows; there may be only one per
-   window (Switching and blocking; the `[block~]` page). `[inlet~]`/`[outlet~]`
-   reblock between parent and child, but only by power-of-two factors. The FFT
-   objects' channel count is the block size, so a wrong block size breaks
-   spectral patches quietly. Block size 1 is the documented way to get
-   sample-by-sample feedback; smaller blocks also reduce block delay.
-4. **Switching.** A switched-off subpatch outputs zeros, so a "missing" signal
-   can be a `[switch~]` that is off — including a parent window's switch. Give a
-   `[line~]` time to reach zero before switching off, or it is stuck at a
-   non-zero level for the next on (Switching and blocking).
-5. **Order of execution and feedback.** `[throw~]` has to be sorted before its
-   `[catch~]`, or you never get less than a block of delay (the `[throw~]`
-   page). Delay-line patches have documented lower limits and ordering rules
-   (the book's "Order of execution" examples). A loop that looks one block short
-   is usually block delay, not a wrong object.
-6. **Numbers.** Summed signals can exceed the range, so check for clipping
-   (`[clip~]` between limits, `[env~]` for RMS). A persistent offset is DC; a
-   one-pole high-pass such as `[hip~]` at a few Hz is the usual way to remove it
-   — that is general technique, the docs only describe `[hip~]` as a high-pass.
-   Very quiet tails getting expensive or producing denormals is **not covered by
-   the Pd docs**: say so, describe it as general floating-point DSP practice, and
-   offer measures as suggestions. Write that part with **no citation at all** —
-   no excerpt supports it, so any link attached to it is wrong.
+Each step is a check and the search that grounds it. Run the search before
+explaining the mechanism.
 
-## Documented anchors worth searching for
+1. **Is it running at all?** DSP on, `[dac~]` connected, audio settings sane,
+   and the run's console output (when `run_patch` is available) free of errors.
+   Search: DSP on/off, `[dac~]`.
+2. **Signal or control?** Is a float arriving where a signal is expected, or
+   the reverse? Search: the Subpatches section and the `[inlet~]` page for what
+   signal and control inlets/outlets carry.
+3. **Reblocking.** Did the fault start after `[block~]`/`[switch~]`, or is it an
+   FFT patch? Search: Switching and blocking, and the `[block~]` page (by
+   `object_names`), for block size, overlap, how many per window, and what an
+   FFT depends on. State the block-size/FFT relationship only in the words of
+   the excerpt you get.
+4. **Switching.** Could the silent signal come from a switched-off window,
+   including a parent's? Could a click come from switching while a ramp is
+   mid-way? Search: Switching and blocking.
+5. **Order and feedback.** Is extra latency or a "one block short" loop due to
+   sort order or block delay? Search: the `[throw~]`/`[catch~]` pages and the
+   delay-line pages actually involved (`[delwrite~]`, `[delread~]`,
+   `[delread4~]`, by `object_names`). Describe each delay object only from its
+   own page; do not equate two objects' names or behaviour unless an excerpt
+   does.
+6. **Inspecting values.** To see what a signal actually holds, search the
+   `[print~]` and `[bang~]` pages and describe them from those pages only.
+7. **Levels.** Clipping from summed signals, or a DC offset. Search: `[clip~]`,
+   `[env~]`, `[hip~]`. Using `[hip~]` at a few Hz to remove DC is general
+   technique — label it so unless an excerpt says it.
+8. **Quiet tails costing CPU** — see the next section.
 
-These are **search targets, not citations**. `search_docs` for the ones the
-symptom needs (by `object_names` for object pages), and cite only what comes
-back: copy the `Source:` URL printed under the excerpt. Never type a URL, a
-section number or a page from memory, and never cite a section you did not
-retrieve in this answer — an uncited true sentence is better than a citation
-the excerpts do not contain.
+## Not in the Pd docs: denormals and CPU on quiet tails
 
-- **Switching and blocking** (2.5.4): block size, FFT channel count, 1-sample
-  feedback at block size 1, clicks when switching, zeros from switched windows,
-  `[throw~]`/`[catch~]` as a cheaper way to collect switched output.
-- **`[block~]` / `[switch~]` pages**: arguments (size, overlap, up/downsampling),
-  one per window, default block size, power-of-two reblocking.
-- **Subpatches** (2.8): `[inlet]`/`[outlet]` create the box's inlets and outlets
-  in left-to-right order; `[inlet~]`/`[outlet~]` are the signal versions.
-- **Order of execution and lower limits on delay times** (book examples).
-- **`[line~]`**: its right inlet does not remember the previous ramp time, so a
-  bare float jumps instead of ramping — a classic source of clicks.
-- **`[env~]`**: RMS in dB, with a full-scale signal at 100 dB.
-- **`[print~]` / `[bang~]`**: inspect raw block values; `[bang~]` fires per DSP
-  block and needs a block of at least 64.
-- **Arrays** (2.9): allocate and load before DSP starts; a sound loaded during
-  playback can drop out.
+The Pd documentation in the index does not discuss denormal numbers. When the
+symptom is CPU rising as a sound decays to silence:
+
+- Open that part with a sentence like "The Pd documentation doesn't cover this;
+  what follows is general floating-point DSP practice, not Pd-documented
+  behaviour."
+- Offer measures as suggestions (for example adding a tiny noise or DC floor,
+  or switching off a subpatch when it is silent), with **no citation** on any
+  of them, and without naming a Pd flag, object or default you have not
+  retrieved.
+- Only `[switch~]` itself may be cited, and only for what its excerpt says
+  about switching, not for denormals.
+
+## Anchors worth searching for
+
+These are **search targets, not facts to repeat**. Each describes what the
+excerpt is expected to contain, so you know what to look for; if the excerpt
+you get says something different, follow the excerpt.
+
+- **Switching and blocking** (manual 2.5.4): block size and overlap, switching
+  windows on and off, what a switched-off window outputs, clicks when
+  switching, collecting output from switched windows.
+- **`[block~]` / `[switch~]` pages**: arguments (size, overlap,
+  up/downsampling), how many per window, defaults, reblocking between parent
+  and child.
+- **Subpatches** (manual 2.8): `[inlet]`/`[outlet]` and their signal versions.
+- **`[throw~]` / `[catch~]` pages**: ordering and delay.
+- **Delay-line pages** and the book's order-of-execution examples: minimum
+  delay times and ordering.
+- **`[line~]` page**: how its ramp-time inlet behaves.
+- **`[env~]` page**: what it measures and in what units.
+- **`[print~]` / `[bang~]` pages**: inspecting block values.
+- **Arrays** (manual 2.9): allocating and loading before playback.
 
 ## Habits that make the answer useful
 
 - Ask for the smallest missing fact only when it changes the diagnosis: Pd
   version/flavor, block size, whether the patch was tested with a mouse.
 - Name the check and what it would show: "if you see zeros from the subpatch,
-  the switch is off", not just "check switch~".
-- When the cause is not in the documentation (denormals, CPU tuning), label the
-  advice as your own and do not invent a Pd object or a default value.
+  the switch is off", not just "check switch~" — and ground the mechanism in
+  the excerpt.
 - If you can run patches, reproduce the fault, fix it, and report what the last
   run showed; don't claim a fix you did not run.
 
 ## How to answer
 
-Start with the most likely cause given the symptom, then list the remaining
-checks in the order above. Prefer one or two concrete object-level suggestions
-over a survey. Keep patch diagrams to the failing path, and flag any threshold,
-cutoff or gain you choose as a starting point.
+Start with the most likely cause given the symptom, grounded in its excerpt,
+then list the remaining checks in the order above. Prefer one or two concrete
+object-level suggestions over a survey. Keep patch diagrams to the failing
+path, and flag any threshold, cutoff or gain you choose as a starting point.

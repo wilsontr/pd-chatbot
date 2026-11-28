@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-11-28 02:48'
-updated_date: '2026-11-28 07:23'
+updated_date: '2026-11-28 22:37'
 labels:
   - agent
   - skills
@@ -35,6 +35,8 @@ Fails citation correctness (3.38, floor 4) and load rate (47%) in CI run 4609533
 2. Make the documented anchors search targets: cite only the Source URL of an excerpt retrieved in this answer; denormal advice uncited.
 3. Measure load rate, false triggers and judged scores locally.
 4. Gate in CI.
+
+5. Rewrite triage as checks: every factual claim (FFT channel count, throw~/catch~ ordering, print~/bang~, delay objects) is stated only if its excerpt was retrieved this answer, otherwise left out or labelled as not from the retrieved docs; denormals under an explicit 'Not in the Pd docs' heading. Re-gate.
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
