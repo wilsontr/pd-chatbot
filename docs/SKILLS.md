@@ -9,7 +9,7 @@ Thresholds: faithfulness >= 4, relevance >= 4.5, citation_correctness >= 4, load
 | Skill | Version | Activated | Gate | Faithfulness | Relevance | Citation | Task success | Loaded |
 |---|---|---|---|---|---|---|---|---|
 | abstractions-and-dollar-zero | `599b049b2849` | `599b049b2849` | activated | 4.69 | 4.84 | 4.09 | 76% | 78% |
-| dsp-debugging | `f20906715fd7` | `b10d1256e39a` | fail | 3.89 | 5.00 | 3.78 | 49% | 80% |
+| dsp-debugging | `554dc2b547a3` | `554dc2b547a3` | pass | 4.44 | 4.84 | 4.16 | 73% | 80% |
 | granular-synthesis | `fc0f3280f4ac` | `41e503ae5451` | baseline (not measured) | — | — | — | — | — |
 | pd-flavors | `337f1d11b579` | `dfec472f9f1c` | activated | 5.00 | 4.50 | 4.50 | 60% | 100% |
 | wavetables | `42a363f92b14` | `0cf6f136b95d` | activated | 4.25 | 5.00 | 4.25 | 100% | 75% |
@@ -20,7 +20,7 @@ Per-question results, including the judge's explanations and any claim checks, a
 ## Activated versions
 
 - `abstractions-and-dollar-zero` at `599b049b2849` — activated 2026-11-28T05:24:30Z by wilsontr ([CI run](https://github.com/wilsontr/pd-chatbot/actions/runs/46111406363))
-- `dsp-debugging` at `b10d1256e39a` — activated 2026-11-26T00:15:28Z by baseline
+- `dsp-debugging` at `554dc2b547a3` — activated 2026-11-28T22:51:55Z by wilsontr ([CI run](https://github.com/wilsontr/pd-chatbot/actions/runs/46198094471))
 - `granular-synthesis` at `41e503ae5451` — activated 2026-11-26T00:15:28Z by baseline
 - `pd-flavors` at `dfec472f9f1c` — activated 2026-11-28T01:33:49Z by wilsontr ([CI run](https://github.com/wilsontr/pd-chatbot/actions/runs/46093371333))
 - `wavetables` at `0cf6f136b95d` — activated 2026-11-27T17:27:22Z by local
