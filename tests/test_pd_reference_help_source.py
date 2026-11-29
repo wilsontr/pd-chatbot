@@ -130,3 +130,22 @@ def test_aliases_point_at_indexed_entries_and_shadow_none():
 def test_bracketed_operator_and_two_word_names_are_read_whole():
     question = "Do [==~], [t b b], [list foreach 2], [list 1 2] and [snake~ in 3] differ?"
     assert object_names_from_question(question) == ["==~", "t", "list foreach", "list", "snake~"]
+
+
+def test_bm25_tokens_match_bracketed_names_and_skip_question_words():
+    from agent.retrieval import bm25_tokens
+    assert bm25_tokens("How does [line~] work with its right inlet?") == [
+        "line~", "work", "right", "inlet"]
+    assert bm25_tokens("[<~] vs [==~] or [*~], and [snake~ in 3]") == [
+        "<~", "vs", "==~", "*~", "snake~", "3"]
+
+
+def test_help_prose_does_not_crowd_out_a_named_objects_neighbours():
+    """The q_004 question drew [pointer] and [hradio] help prose into its top 5
+    on question words alone before BM25 trimmed and dropped them (TASK-12)."""
+    from agent.retrieval import hybrid_retrieve
+    chunks = hybrid_retrieve(
+        "How does [line~] work and what's the gotcha with its right inlet?",
+        content_type="object_reference", object_names=["line~"])
+    assert chunks[0]["object_name"] == "line~"
+    assert not any(c["source"] == SOURCE for c in chunks)

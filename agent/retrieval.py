@@ -39,8 +39,40 @@ with open("child_chunks.json") as f:
 with open("parent_lookup.json") as f:
     parent_lookup: dict[str, Chunk] = json.load(f)
 
+# Not < > * or the other operator characters, which begin names like <~ and *~.
+_TOKEN_EDGES = "[](){}\"'`.,;:?!"
+
+#: Question words and function words. Help-patch prose is conversational and
+#: full of them, while IEM entries are terse, so matching on them ranked help
+#: prose above the object a question named (TASK-12).
+_STOPWORDS = frozenset("""
+a an and are as at be but by can do does did for from has have how i if in into
+is it its it's of on or so that the their then there these this to was what
+what's when where which who why will with you your my me we our not no
+""".split())
+
+
+def bm25_tokens(text: str) -> list[str]:
+    """Lowercased words for BM25, punctuation trimmed and stopwords dropped.
+
+    A question writes [line~] and "inlet?", while entries write line~ and
+    inlet. Before trimming, BM25 never matched a bracketed object name and
+    ranked chunks on the question's other words, such as "how" and "its". Only
+    brackets and sentence punctuation are trimmed, so ==~ stays ==~ and [<~]
+    becomes <~. Measured on the golden set (TASK-12): BM25-only recall@5 went
+    from 36.7% to 66.1%, hybrid stayed at 75.0% and its MRR rose from 0.696 to
+    0.698.
+    """
+    tokens = []
+    for word in text.lower().split():
+        word = word.strip(_TOKEN_EDGES)
+        if word and word not in _STOPWORDS:
+            tokens.append(word)
+    return tokens
+
+
 # Build BM25 index over all child chunks for keyword search
-tokenized_corpus = [c["text"].lower().split() for c in child_chunks]
+tokenized_corpus = [bm25_tokens(c["text"]) for c in child_chunks]
 bm25 = BM25Okapi(tokenized_corpus)
 
 # Operator objects ([==~], [&&], [*~], [%]) are names too (TASK-12).
@@ -163,7 +195,7 @@ def max_similarity(
 
 def bm25_search(query: str, top_k: int = 10, content_type: str | None = None) -> list[str]:
     """BM25 keyword search — especially good for exact Pd object names."""
-    tokenized_query = query.lower().split()
+    tokenized_query = bm25_tokens(query)
     scores = bm25.get_scores(tokenized_query)
 
     filtered = [

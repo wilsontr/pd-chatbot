@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-11-29 18:59'
-updated_date: '2026-11-29 19:06'
+updated_date: '2026-11-29 19:23'
 labels:
   - bug
 dependencies: []
@@ -65,6 +65,10 @@ Decision: help patches shared by several objects (8 signal comparisons, hsl/vsl,
 Also fixed in object_names_from_question: bracketed operator names ([==~], [&&]) were not extracted, and two-word entries ([list foreach], [text get]) were read as their first word.
 Validation: tests/test_pd_reference_help_source.py (11 tests); full suite 909 passed, 89 skipped, with one failure in test_file_format_source.py, which hard-coded the set of source labels. That test now checks every corpus source is labelled, and the three source test files pass. embed_and_index.py rebuilt ChromaDB (2844 chunks). Live hybrid_retrieve puts the new entry first for [snake~], [siginfo~], [list foreach], [==~], [vsl], and resolves [t b b] to trigger and [r~ foo] to receive~. A chunk.py full rebuild (empty parsed inputs) keeps all 18 entries. pdbot ask about [snake~] retrieved snake~-help.pd and listed in/out/sum/pick/split from it.
 Frontend tsc reports 7 errors that predate this change (node types in *.test.ts, unused React import). The new pd_reference_help Source type adds none.
+
+PR #1 CI follow-up. Generation gate failed on q_004 (line-list-order claim check). Cause: the new help-patch prose is conversational, and BM25 ranked it on question words (how, its, right) while never matching a bracketed name like [line~], so the [pointer] and [hradio] help entered q_004's top 5. bm25_tokens() now trims brackets and sentence punctuation (keeping operator characters) and drops common stopwords. Golden set: BM25-only recall@5 36.7% -> 66.1%, hybrid 75.0% unchanged, MRR 0.696 -> 0.698. Trimming punctuation alone dropped hybrid to 71.7% (q_029 lost vcf~); adding stopwords restored it.
+The Evaluation workflow failed on test_the_routine_report_states_its_sample. On a pull request the workflow rewrites docs/EVAL.md as a retrieval-only report and the test required the generation form. This is the repo's first PR, so that path had never run. The test now accepts both forms that evaluate.py writes.
+README and docs/EVAL_BASELINE.md still quote BM25-only at 37%. They change only with the next 3-trial baseline dispatch.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
