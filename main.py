@@ -49,6 +49,7 @@ from agent.patches import append_patches
 from agent.session_tokens import is_valid_session_id, mint_session_id
 from agent.sessions import SessionPatchStore
 from agent.store import RunStore
+from agent.tools.patch import execution_enabled
 from feedback_store import FeedbackStore, UnknownMessageError
 from pd_file import to_pd
 from pd_schema import PdPatchDownload
@@ -479,9 +480,15 @@ async def get_run_endpoint(
 
 @app.get("/health")
 async def health():
+    # Whether the agent may run patches, and where (TASK-5.39). No secrets: the
+    # backend name only, so the production setting can be checked without a chat.
     return {
         "status": "ok",
         "engine": "agent",
+        "patch_execution": {
+            "enabled": execution_enabled(),
+            "backend": os.environ.get("PD_SANDBOX_BACKEND") or None,
+        },
         "cache": {
             "size": _cache_stats()["size"],
             "maxsize": _cache_stats()["maxsize"],

@@ -180,10 +180,35 @@ Cost: 60 runs of 3 s of audio were billed $0.00124, or **$0.00002 per run**. The
 $30 monthly credit covers about 1.4 million of them. A run that hits the default
 15 s wall clock costs about $0.0003 at the listed rates.
 
-Before production: set `MODAL_TOKEN_ID` and `MODAL_TOKEN_SECRET` on the Railway
-service, and a spending limit on the Modal workspace, since a leaked token could
-start other workloads there. If Modal stops being suitable, the next option is a
-small VM running Docker with gVisor.
+If Modal stops being suitable, the next option is a small VM running Docker
+with gVisor.
+
+### In production (TASK-5.39)
+
+Railway has no Docker daemon, so production runs patches on Modal or not at
+all. The service's variables are managed in the Railway dashboard
+(`.railway/railway.ts` sets `variables: { managed: false }`). On the
+`pd-chatbot` service:
+
+| Variable | Value |
+|---|---|
+| `MODAL_TOKEN_ID`, `MODAL_TOKEN_SECRET` | A Modal token for the workspace that owns the `pd-sandbox` app |
+| `PD_SANDBOX_BACKEND` | `modal` |
+
+Set a **spending limit** on the Modal workspace (Settings → Usage and billing)
+before the token goes on Railway: a leaked token could start other workloads
+there. At $0.00002 per 3 s run, a limit of a few dollars a month is far above
+expected use.
+
+**Check it is on:** `GET /health` returns
+`"patch_execution": {"enabled": true, "backend": "modal"}`. A chat that asks for
+a patch and to run it shows a `run_patch` `tool_result` with `ok: true` in the
+stream.
+
+**Turn it off:** delete `PD_SANDBOX_BACKEND` on the service (Railway redeploys).
+The agent then stops offering `run_patch` and answers in docs mode, and
+`/health` reports `"enabled": false`. To also revoke access, delete the token in
+Modal and remove the two `MODAL_TOKEN_*` variables.
 
 | Variable | Default | |
 |---|---|---|
