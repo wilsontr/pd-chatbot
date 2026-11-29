@@ -30,7 +30,7 @@ from agent.tools.patch import (
     runnable_file,
 )
 from agent.workspace import PatchWorkspace
-from pd_schema import PdPatch
+from pd_schema import MAX_PATCH_OBJECTS, PdPatch
 from sandbox import SandboxError, SandboxResult, run_patch
 from tests.needs_sandbox import needs_sandbox
 
@@ -95,7 +95,7 @@ class TestWrite:
     @pytest.mark.parametrize("over", [
         {"name": "Bad Name"}, {"name": ""}, {"name": None},
         {"objects": []}, {"objects": None}, {"objects": "x"},
-        {"objects": OBJECTS * 6},
+        {"objects": OBJECTS * 9},
         {"objects": [OBJECTS[0], OBJECTS[0]], "connections": []},
         {"connections": [{"srcId": "zz", "srcOutlet": 0, "dstId": "o", "dstInlet": 0}]},
         {"objects": [{**OBJECTS[0], "type": "nope"}], "connections": []},
@@ -103,6 +103,42 @@ class TestWrite:
     def test_invalid_patch_is_explained_not_saved(self, workspace, over):
         out = WritePatchTool(workspace).run({**ARGS, **over})
         assert not out.ok and out.content and not workspace.entries
+
+    @staticmethod
+    def boxes(n):
+        return [{"id": str(i), "type": "obj", "text": f"f {i}", "inlets": 2, "outlets": 1}
+                for i in range(n)]
+
+    def test_cap_is_25_boxes(self, workspace):
+        assert MAX_PATCH_OBJECTS == 25
+        assert WritePatchTool.spec.input_schema["properties"]["objects"]["maxItems"] == 25
+        assert WritePatchTool(workspace).run(
+            {"name": "big", "objects": self.boxes(25), "connections": []}).ok
+        out = WritePatchTool(workspace).run(
+            {"name": "bigger", "objects": self.boxes(26), "connections": []})
+        assert not out.ok and "bigger" not in workspace.entries
+
+    @pytest.mark.parametrize("count, cut", [(26, "remove or merge 1 box,"),
+                                            (30, "remove or merge 5 boxes,")])
+    def test_too_many_boxes_says_how_many_to_cut(self, workspace, count, cut):
+        out = WritePatchTool(workspace).run(
+            {"name": "big", "objects": self.boxes(count), "connections": []})
+        assert out.content.startswith(
+            f"The patch was not saved: it has {count} boxes and a patch holds at most 25; ")
+        assert cut in out.content and "List should have" not in out.content
+        assert out.data == {"invalid_patch": True}
+
+    @pytest.mark.parametrize("over, expected", [
+        ({"objects": [{**OBJECTS[0], "type": "nope"}], "connections": []},
+         "The patch was not saved: objects.0.type: Input should be"),
+        ({"objects": [OBJECTS[0], OBJECTS[0]], "connections": []},
+         "The patch was not saved: object ids must be unique."),
+        ({"connections": [{"srcId": "zz", "srcOutlet": 0, "dstId": "o", "dstInlet": 0}]},
+         "The patch was not saved: connections use unknown ids zz."),
+    ])
+    def test_other_errors_are_reported_as_before(self, workspace, over, expected):
+        out = WritePatchTool(workspace).run({**ARGS, **over})
+        assert out.content.startswith(expected)
 
     def test_schema_matches_the_patch_model(self):
         props = WritePatchTool.spec.input_schema["properties"]

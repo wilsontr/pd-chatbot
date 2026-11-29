@@ -10,6 +10,7 @@ the rules for running patches only when the run has those tools.
 from __future__ import annotations
 
 import scope
+from pd_schema import MAX_PATCH_OBJECTS
 
 # --- Answer prompt (module-level constant; edit here to tune LLM behaviour) ---
 _ANSWER_RULES = (
@@ -79,7 +80,7 @@ _FENCED_PATCH_RULES = (
     "Use these types instead of obj for those widgets and data stores, and for a widget "
     "make text just the type name (`hsl`), without its size, range, or color arguments. "
     "inlets and outlets must reflect the actual Pd object counts. "
-    "Keep patch diagrams to 15 objects or fewer; for complex patches, show only the key signal path and describe the rest in prose. "
+    f"Keep patch diagrams to {MAX_PATCH_OBJECTS} objects or fewer; for complex patches, show only the key signal path and describe the rest in prose. "
     "Place the pd-patch block immediately after the prose that describes it. "
     "Omit the pd-patch block when merely mentioning individual objects without a connection.\n"
 )
@@ -114,7 +115,7 @@ _PATCH_TOOL_RULES = (
     "Use these types instead of obj for those widgets and data stores, and for a widget "
     "make text just the type name (`hsl`), without its size, range, or color arguments. "
     "inlets and outlets must reflect the actual Pd object counts. "
-    "Keep patches to 15 objects or fewer; for a complex patch, write only the key signal path and "
+    f"Keep patches to {MAX_PATCH_OBJECTS} objects or fewer; for a complex patch, write only the key signal path and "
     "describe the rest in prose. "
     "Do not write a patch when merely mentioning individual objects without a connection.\n"
 )
