@@ -164,6 +164,10 @@ if __name__ == "__main__":
     help_parents, help_children = help_chunks(load_help())
     parent_chunks += help_parents
     child_chunks += help_children
+    from parse_pd_reference_help import reference_help_chunks, load_source as load_ref_help
+    ref_parents, ref_children = reference_help_chunks(load_ref_help())
+    parent_chunks += ref_parents
+    child_chunks += ref_children
     log(f"  {len(child_chunks)} child chunks, {len(parent_chunks)} parent chunks")
 
     log("Writing child_chunks.json...")
@@ -180,3 +184,4 @@ if __name__ == "__main__":
     log(f"  Puckette book chunks: {sum(1 for c in child_chunks if c['source'] == 'puckette_book')}")
     log(f"  File-format spec chunks: {sum(1 for c in child_chunks if c['source'] == 'pd_file_format')}")
     log(f"  Pd help patch chunks: {sum(1 for c in child_chunks if c['source'] == 'pd_help')}")
+    log(f"  Pd reference help chunks: {sum(1 for c in child_chunks if c['source'] == 'pd_reference_help')}")

@@ -10,8 +10,8 @@ Thresholds: faithfulness >= 4, relevance >= 4.5, citation_correctness >= 4, load
 |---|---|---|---|---|---|---|---|---|
 | abstractions-and-dollar-zero | `599b049b2849` | `599b049b2849` | activated | 4.69 | 4.84 | 4.09 | 76% | 78% |
 | dsp-debugging | `554dc2b547a3` | `554dc2b547a3` | activated | 4.44 | 4.84 | 4.16 | 73% | 80% |
-| granular-synthesis | `a35854d402cd` | `a35854d402cd` | activated | 4.21 | 4.81 | 4.29 | 75% | 94% |
-| pd-flavors | `b002797bb8bb` | `b002797bb8bb` | pass | 4.80 | 4.71 | 4.78 | 82% | 100% |
+| granular-synthesis | `5108d6bd64ea` | `5108d6bd64ea` | pass | 4.00 | 4.79 | 4.31 | 65% | 92% |
+| pd-flavors | `b002797bb8bb` | `b002797bb8bb` | activated | 4.80 | 4.71 | 4.78 | 82% | 100% |
 | wavetables | `fa9eefae5918` | `fa9eefae5918` | activated | 4.04 | 4.89 | 4.51 | 62% | 98% |
 | working-from-a-pd-file | `e891cc2f61f6` | `e891cc2f61f6` | activated | 4.50 | 4.90 | 4.50 | 69% | 64% |
 
@@ -21,7 +21,7 @@ Per-question results, including the judge's explanations and any claim checks, a
 
 - `abstractions-and-dollar-zero` at `599b049b2849` — activated 2026-11-28T05:24:30Z by wilsontr ([CI run](https://github.com/wilsontr/pd-chatbot/actions/runs/46111406363))
 - `dsp-debugging` at `554dc2b547a3` — activated 2026-11-28T22:51:55Z by wilsontr ([CI run](https://github.com/wilsontr/pd-chatbot/actions/runs/46198094471))
-- `granular-synthesis` at `a35854d402cd` — activated 2026-11-29T03:27:39Z by wilsontr ([CI run](https://github.com/wilsontr/pd-chatbot/actions/runs/46219727754))
+- `granular-synthesis` at `5108d6bd64ea` — activated 2026-11-29T19:36:38Z by wilsontr ([CI run](https://github.com/wilsontr/pd-chatbot/actions/runs/46300846627))
 - `pd-flavors` at `b002797bb8bb` — activated 2026-11-29T04:31:10Z by wilsontr ([CI run](https://github.com/wilsontr/pd-chatbot/actions/runs/46224636039))
 - `wavetables` at `fa9eefae5918` — activated 2026-11-29T02:42:41Z by wilsontr ([CI run](https://github.com/wilsontr/pd-chatbot/actions/runs/46216402813))
 - `working-from-a-pd-file` at `e891cc2f61f6` — activated 2026-11-28T04:59:18Z by wilsontr ([CI run](https://github.com/wilsontr/pd-chatbot/actions/runs/46109474101))

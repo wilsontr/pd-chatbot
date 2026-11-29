@@ -125,7 +125,7 @@ they do not ("granular", "grain size", "transposition", "window").
 
 Answer the question in prose first — what a grain is, what controls it, how the
 pitch and the texture relate — then show one patch of the key signal path (this
-project's patch tool caps a diagram at 15 objects). Put every chosen number
+project's patch tool caps how many boxes a diagram holds). Put every chosen number
 (grain length, overlap, scatter range) in the "my suggestion, not documented"
 category. Do not claim that a particular grain size or window is the documented
 standard: the excerpts describe the mechanism, not a preset.

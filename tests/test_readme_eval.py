@@ -99,5 +99,8 @@ def test_the_routine_report_states_its_sample():
     routine = (ROOT / "docs" / "EVAL.md").read_text(encoding="utf-8")
     if "**This report:**" not in routine:
         pytest.skip("EVAL.md predates TASK-5.38; the next push to main regenerates it")
-    assert re.search(r"\*\*This report:\*\* generation on \d+ entries x \d+ trials? per arm",
-                     routine)
+    # A push to main writes the generation form. A pull request runs retrieval
+    # only (generation-eval.yml gates generation) and rewrites the file in the
+    # runner before this test reads it, so the retrieval form is valid too.
+    assert re.search(r"\*\*This report:\*\* (generation on \d+ entries x \d+ trials? per arm"
+                     r"|retrieval on all \d+ entries, one run\.)", routine)

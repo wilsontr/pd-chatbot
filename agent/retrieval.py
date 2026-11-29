@@ -39,11 +39,50 @@ with open("child_chunks.json") as f:
 with open("parent_lookup.json") as f:
     parent_lookup: dict[str, Chunk] = json.load(f)
 
+# Not < > * or the other operator characters, which begin names like <~ and *~.
+_TOKEN_EDGES = "[](){}\"'`.,;:?!"
+
+#: Question words and function words. Help-patch prose is conversational and
+#: full of them, while IEM entries are terse, so matching on them ranked help
+#: prose above the object a question named (TASK-12).
+_STOPWORDS = frozenset("""
+a an and are as at be but by can do does did for from has have how i if in into
+is it its it's of on or so that the their then there these this to was what
+what's when where which who why will with you your my me we our not no
+""".split())
+
+
+def bm25_tokens(text: str) -> list[str]:
+    """Lowercased words for BM25, punctuation trimmed and stopwords dropped.
+
+    A question writes [line~] and "inlet?", while entries write line~ and
+    inlet. Before trimming, BM25 never matched a bracketed object name and
+    ranked chunks on the question's other words, such as "how" and "its". Only
+    brackets and sentence punctuation are trimmed, so ==~ stays ==~ and [<~]
+    becomes <~. Measured on the golden set (TASK-12): BM25-only recall@5 went
+    from 36.7% to 66.1%, hybrid stayed at 75.0% and its MRR rose from 0.696 to
+    0.698.
+    """
+    tokens = []
+    for word in text.lower().split():
+        word = word.strip(_TOKEN_EDGES)
+        if word and word not in _STOPWORDS:
+            tokens.append(word)
+    return tokens
+
+
 # Build BM25 index over all child chunks for keyword search
-tokenized_corpus = [c["text"].lower().split() for c in child_chunks]
+tokenized_corpus = [bm25_tokens(c["text"]) for c in child_chunks]
 bm25 = BM25Okapi(tokenized_corpus)
 
-_OBJECT_IN_BRACKETS = re.compile(r"\[([A-Za-z0-9_~.+\-]{1,40})(?:\s[^\]]*)?\]")
+# Operator objects ([==~], [&&], [*~], [%]) are names too (TASK-12).
+_OBJECT_IN_BRACKETS = re.compile(r"\[([A-Za-z0-9_~.+\-<>=!&|*/%]{1,40})(?:\s([^\]]*))?\]")
+
+#: Two-word reference entries ([list foreach], [text get], [array size]): the
+#: first word alone names a different entry, so [list foreach] must not be read
+#: as [list] (TASK-12).
+_TWO_WORD_OBJECTS = {name for c in parent_lookup.values()
+                     if (name := c.get("object_name")) and " " in name}
 
 
 def object_names_from_question(question: str) -> list[str]:
@@ -57,9 +96,38 @@ def object_names_from_question(question: str) -> list[str]:
     names: list[str] = []
     for match in _OBJECT_IN_BRACKETS.finditer(question):
         name = match.group(1).strip()
+        rest = (match.group(2) or "").split()
+        if rest and f"{name} {rest[0]}" in _TWO_WORD_OBJECTS:
+            name = f"{name} {rest[0]}"
         if name and name not in names:
             names.append(name)
     return names
+
+
+#: Names that create an object but are not the name its reference entry is filed
+#: under (TASK-12), so the exact-object lookup can find [t b b] or [r~ foo].
+#: Creation aliases come from the class_addcreator calls in the Pd 0.57-0
+#: source; the rest are objects that share one help-patch entry with the object
+#: it is filed under (see build_pd_reference_help.py). Names that are entries in
+#: their own right ([list], [text], [array]) are not aliases.
+OBJECT_ALIASES: dict[str, str] = {
+    "b": "bang", "f": "float", "i": "int", "t": "trigger", "v": "value",
+    "s": "send", "r": "receive", "sel": "select", "del": "delay",
+    "s~": "send~", "r~": "receive~", "vd~": "delread4~", "fswap": "swap",
+    "page": "pd", "fiddle": "fiddle~", "vpointer": "pointer",
+    "toggle": "tgl", "my_numbox": "nbx", "my_canvas": "cnv",
+    "hslider": "hsl", "vslider": "hsl", "vsl": "hsl",
+    "vradio": "hradio", "rdb": "hradio", "radiobut": "hradio",
+    "radiobutton": "hradio", "hdl": "hradio", "vdl": "hradio",
+    ">=~": ">~", "<~": ">~", "<=~": ">~", "==~": ">~", "!=~": ">~",
+    "&&~": ">~", "||~": ">~",
+    "symbolatom": "floatatom", "listbox": "floatatom",
+}
+
+
+def canonical_object(name: str) -> str:
+    """The name ``name``'s reference entry is filed under."""
+    return OBJECT_ALIASES.get(name, name)
 
 
 def vector_search(
@@ -127,7 +195,7 @@ def max_similarity(
 
 def bm25_search(query: str, top_k: int = 10, content_type: str | None = None) -> list[str]:
     """BM25 keyword search — especially good for exact Pd object names."""
-    tokenized_query = query.lower().split()
+    tokenized_query = bm25_tokens(query)
     scores = bm25.get_scores(tokenized_query)
 
     filtered = [
@@ -160,7 +228,9 @@ def hybrid_retrieve(
     # If a specific object name is mentioned, always include its exact entry
     exact_results = []
     if object_names:
-        for name in object_names:
+        # [t b b] and [trigger] name one entry; look it up once.
+        names = list(dict.fromkeys(canonical_object(n) for n in object_names))
+        for name in names:
             exact_ids, exact_metas = vector_search(
                 query, top_k=1,
                 content_type="object_reference",
@@ -338,6 +408,7 @@ SOURCE_LABELS = {
     "puckette_book": "Puckette, Theory and Technique of Electronic Music",
     "pd_file_format": "Unofficial Pd 0.37 file format specification",
     "pd_help": "Pd help patches",
+    "pd_reference_help": "Pd 0.57 help patches (object reference)",
 }
 
 

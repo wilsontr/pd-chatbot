@@ -20,7 +20,7 @@ import newrelic.agent
 from pydantic import ValidationError
 
 from pd_file import escape_text, to_pd
-from pd_schema import PD_OBJECT_TYPES, PdPatch
+from pd_schema import MAX_PATCH_OBJECTS, PD_OBJECT_TYPES, PdPatch
 from sandbox import SandboxError, SandboxResult
 from sandbox import run_patch as sandbox_run
 
@@ -157,6 +157,23 @@ class _PatchTool:
         return replace(outcome, data={**outcome.data, "name": entry.name})
 
 
+def _describe_error(error: Mapping[str, Any]) -> str:
+    """One validation error as the model should read it.
+
+    Too many boxes gets its own wording, with how many to cut, because Pydantic's
+    "List should have at most N items" does not say what to do about it.
+    """
+    if error["type"] == "too_long" and tuple(error["loc"]) == ("objects",):
+        actual = error["ctx"]["actual_length"]
+        excess = actual - MAX_PATCH_OBJECTS
+        return (
+            f"it has {actual} boxes and a patch holds at most {MAX_PATCH_OBJECTS}; "
+            f"remove or merge {excess} box{'es' if excess != 1 else ''}, or write only "
+            "the key signal path and describe the rest in prose"
+        )
+    return f"{'.'.join(map(str, error['loc']))}: {error['msg']}"
+
+
 def _failure(message: str, **data: Any) -> ToolOutcome:
     return ToolOutcome(content=message, summary=message[:120], ok=False, data=data)
 
@@ -247,8 +264,8 @@ class WritePatchTool(_PatchTool):
             "Write a Pd patch. This is the only way to give the user a patch: it is drawn "
             "as a diagram under your answer and can be downloaded as a .pd file. Pass the "
             "`id` of a stored patch (from `list_patches`) to replace it in place, or reuse "
-            "its name; a new name starts a new patch. Keep patches to 15 boxes; for a "
-            "larger one, write the key signal path."
+            "its name; a new name starts a new patch. Keep patches to "
+            f"{MAX_PATCH_OBJECTS} boxes; for a larger one, write the key signal path."
         ),
         input_schema={
             "type": "object",
@@ -258,7 +275,7 @@ class WritePatchTool(_PatchTool):
                 "objects": {
                     "type": "array",
                     "minItems": 1,
-                    "maxItems": 15,
+                    "maxItems": MAX_PATCH_OBJECTS,
                     "items": {
                         "type": "object",
                         "properties": {
@@ -332,9 +349,7 @@ class WritePatchTool(_PatchTool):
             })
         except ValidationError as exc:
             newrelic.agent.record_custom_metric("Custom/PdPatch/ParseFailure", 1)
-            problems = "; ".join(
-                f"{'.'.join(map(str, e['loc']))}: {e['msg']}" for e in exc.errors()[:5]
-            )
+            problems = "; ".join(_describe_error(e) for e in exc.errors()[:5])
             return _failure(f"The patch was not saved: {problems}.", invalid_patch=True)
         ids = [obj.id for obj in patch.objects]
         if len(set(ids)) != len(ids):

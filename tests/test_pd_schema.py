@@ -49,11 +49,22 @@ class TestPdPatchSchema:
                  "connections": []}
             )
 
+    @staticmethod
+    def _objects(n):
+        return [{"id": str(i), "type": "obj", "text": f"obj{i}", "inlets": 1, "outlets": 1}
+                for i in range(n)]
+
+    def test_twenty_five_objects_accepted(self):
+        assert len(PdPatch.model_validate({"objects": self._objects(25), "connections": []}).objects) == 25
+
     def test_too_many_objects_rejected(self):
-        objects = [{"id": str(i), "type": "obj", "text": f"obj{i}", "inlets": 1, "outlets": 1}
-                   for i in range(16)]
         with pytest.raises(Exception):
-            PdPatch.model_validate({"objects": objects, "connections": []})
+            PdPatch.model_validate({"objects": self._objects(26), "connections": []})
+
+    def test_no_prompt_states_the_old_limit(self):
+        for prompt in (SYSTEM_PROMPT, AGENT_SYSTEM_PROMPT):
+            assert "to 25 objects or fewer" in prompt
+            assert not re.search(r"\b15 (objects|boxes)\b", prompt)
 
     def test_empty_objects_rejected(self):
         with pytest.raises(Exception):

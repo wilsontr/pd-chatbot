@@ -20,6 +20,10 @@ PdObjectType = Literal[
 
 PD_OBJECT_TYPES: tuple[str, ...] = get_args(PdObjectType)
 
+# The most boxes the model may put in one patch. The prompts and the write_patch
+# tool state this number, so change it here and they follow.
+MAX_PATCH_OBJECTS = 25
+
 
 class PdObject(BaseModel):
     id: str
@@ -37,14 +41,14 @@ class PdConnection(BaseModel):
 
 
 class PdPatch(BaseModel):
-    objects: list[PdObject] = Field(min_length=1, max_length=15)
+    objects: list[PdObject] = Field(min_length=1, max_length=MAX_PATCH_OBJECTS)
     connections: list[PdConnection]
 
 
 class PdPatchDownload(PdPatch):
     """A patch sent back by the browser for download.
 
-    The viewer renders blocks over the model's 15-box limit, so this accepts
+    The viewer renders blocks over the model's MAX_PATCH_OBJECTS limit, so this accepts
     them too, with a cap on both lists because it is a public request body.
     """
 
