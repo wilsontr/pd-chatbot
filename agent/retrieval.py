@@ -43,7 +43,14 @@ with open("parent_lookup.json") as f:
 tokenized_corpus = [c["text"].lower().split() for c in child_chunks]
 bm25 = BM25Okapi(tokenized_corpus)
 
-_OBJECT_IN_BRACKETS = re.compile(r"\[([A-Za-z0-9_~.+\-]{1,40})(?:\s[^\]]*)?\]")
+# Operator objects ([==~], [&&], [*~], [%]) are names too (TASK-12).
+_OBJECT_IN_BRACKETS = re.compile(r"\[([A-Za-z0-9_~.+\-<>=!&|*/%]{1,40})(?:\s([^\]]*))?\]")
+
+#: Two-word reference entries ([list foreach], [text get], [array size]): the
+#: first word alone names a different entry, so [list foreach] must not be read
+#: as [list] (TASK-12).
+_TWO_WORD_OBJECTS = {name for c in parent_lookup.values()
+                     if (name := c.get("object_name")) and " " in name}
 
 
 def object_names_from_question(question: str) -> list[str]:
@@ -57,9 +64,38 @@ def object_names_from_question(question: str) -> list[str]:
     names: list[str] = []
     for match in _OBJECT_IN_BRACKETS.finditer(question):
         name = match.group(1).strip()
+        rest = (match.group(2) or "").split()
+        if rest and f"{name} {rest[0]}" in _TWO_WORD_OBJECTS:
+            name = f"{name} {rest[0]}"
         if name and name not in names:
             names.append(name)
     return names
+
+
+#: Names that create an object but are not the name its reference entry is filed
+#: under (TASK-12), so the exact-object lookup can find [t b b] or [r~ foo].
+#: Creation aliases come from the class_addcreator calls in the Pd 0.57-0
+#: source; the rest are objects that share one help-patch entry with the object
+#: it is filed under (see build_pd_reference_help.py). Names that are entries in
+#: their own right ([list], [text], [array]) are not aliases.
+OBJECT_ALIASES: dict[str, str] = {
+    "b": "bang", "f": "float", "i": "int", "t": "trigger", "v": "value",
+    "s": "send", "r": "receive", "sel": "select", "del": "delay",
+    "s~": "send~", "r~": "receive~", "vd~": "delread4~", "fswap": "swap",
+    "page": "pd", "fiddle": "fiddle~", "vpointer": "pointer",
+    "toggle": "tgl", "my_numbox": "nbx", "my_canvas": "cnv",
+    "hslider": "hsl", "vslider": "hsl", "vsl": "hsl",
+    "vradio": "hradio", "rdb": "hradio", "radiobut": "hradio",
+    "radiobutton": "hradio", "hdl": "hradio", "vdl": "hradio",
+    ">=~": ">~", "<~": ">~", "<=~": ">~", "==~": ">~", "!=~": ">~",
+    "&&~": ">~", "||~": ">~",
+    "symbolatom": "floatatom", "listbox": "floatatom",
+}
+
+
+def canonical_object(name: str) -> str:
+    """The name ``name``'s reference entry is filed under."""
+    return OBJECT_ALIASES.get(name, name)
 
 
 def vector_search(
@@ -160,7 +196,9 @@ def hybrid_retrieve(
     # If a specific object name is mentioned, always include its exact entry
     exact_results = []
     if object_names:
-        for name in object_names:
+        # [t b b] and [trigger] name one entry; look it up once.
+        names = list(dict.fromkeys(canonical_object(n) for n in object_names))
+        for name in names:
             exact_ids, exact_metas = vector_search(
                 query, top_k=1,
                 content_type="object_reference",
@@ -338,6 +376,7 @@ SOURCE_LABELS = {
     "puckette_book": "Puckette, Theory and Technique of Electronic Music",
     "pd_file_format": "Unofficial Pd 0.37 file format specification",
     "pd_help": "Pd help patches",
+    "pd_reference_help": "Pd 0.57 help patches (object reference)",
 }
 
 

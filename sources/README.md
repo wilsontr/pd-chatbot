@@ -55,3 +55,37 @@ reaches an array. Wavetable answers built from those facts had nothing to cite.
 `python parse_pd_help.py` merges it into `parent_chunks.json` and
 `child_chunks.json`, replacing its earlier chunks in place, and `chunk.py`
 includes it in a full rebuild.
+
+## `pd_reference_help.json`
+
+Text from the Pd 0.57-0 reference help patches (`doc/5.reference/`) at pure-data
+commit `f3497d41dd28d4ec1906a0601ff4c0a661c3e5d9` (tag `0.57-0`), for current
+vanilla objects that the IEM object reference at pd.iem.sh has no page for:
+`snake~`, `siginfo~`, the signal comparisons (`>~` `>=~` `<~` `<=~` `==~` `!=~`
+`&&~` `||~`), `list foreach`, `list join`, `list unjoin`, `pointer`, `setsize`,
+`tabread4`, the GUI objects (`bng`, `tgl`, `nbx`, `hsl`/`vsl`,
+`hradio`/`vradio`, `vu`, `cnv`), message boxes and atom boxes. Each section
+links to its patch at that commit.
+
+Copyright Miller Puckette and others, under the same Standard Improved BSD
+License as `pd_help_patches.json`; the licence text is in
+[`pd_help_patches.LICENSE.txt`](pd_help_patches.LICENSE.txt).
+
+Modified for this project (TASK-12): `build_pd_reference_help.py` keeps only
+comments, message boxes, `[cnv]` labels, and the object boxes that a comment on
+the same row describes, unescaped, row by row in reading order, with each
+subpatch under a `[pd name]` heading. Navigation comments, the DSP on/off
+switch, wiring, layout and other object boxes are left out. The file's
+`modifications` field records this. Objects that share one help patch share one
+entry, filed under the first name; `OBJECT_ALIASES` in `agent/retrieval.py`
+maps the other names, and creation aliases such as `t` and `r~`, to it.
+
+Unlike `pd_help_patches.json`, these chunks are object reference entries
+(`content_type: object_reference`, `object_name` set), so the exact-object
+lookup finds them.
+
+    python build_pd_reference_help.py /path/to/pure-data   # checkout of the commit above
+    python parse_pd_reference_help.py                      # merge into the chunk files
+    python embed_and_index.py                              # re-index
+
+`chunk.py` includes it in a full rebuild.
