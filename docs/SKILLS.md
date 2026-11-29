@@ -10,8 +10,8 @@ Thresholds: faithfulness >= 4, relevance >= 4.5, citation_correctness >= 4, load
 |---|---|---|---|---|---|---|---|---|
 | abstractions-and-dollar-zero | `599b049b2849` | `599b049b2849` | activated | 4.69 | 4.84 | 4.09 | 76% | 78% |
 | dsp-debugging | `554dc2b547a3` | `554dc2b547a3` | activated | 4.44 | 4.84 | 4.16 | 73% | 80% |
-| granular-synthesis | `a35854d402cd` | `a35854d402cd` | activated | 4.21 | 4.81 | 4.29 | 75% | 94% |
-| pd-flavors | `b002797bb8bb` | `b002797bb8bb` | pass | 4.80 | 4.71 | 4.78 | 82% | 100% |
+| granular-synthesis | `5108d6bd64ea` | `a35854d402cd` | fail | 3.85 | 4.75 | 4.35 | 48% | 94% |
+| pd-flavors | `b002797bb8bb` | `b002797bb8bb` | activated | 4.80 | 4.71 | 4.78 | 82% | 100% |
 | wavetables | `fa9eefae5918` | `fa9eefae5918` | activated | 4.04 | 4.89 | 4.51 | 62% | 98% |
 | working-from-a-pd-file | `e891cc2f61f6` | `e891cc2f61f6` | activated | 4.50 | 4.90 | 4.50 | 69% | 64% |
 
