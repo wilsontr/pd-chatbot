@@ -9,10 +9,10 @@ Thresholds: faithfulness >= 4, relevance >= 4.5, citation_correctness >= 4, load
 | Skill | Version | Activated | Gate | Faithfulness | Relevance | Citation | Task success | Loaded |
 |---|---|---|---|---|---|---|---|---|
 | abstractions-and-dollar-zero | `599b049b2849` | `599b049b2849` | activated | 4.69 | 4.84 | 4.09 | 76% | 78% |
-| dsp-debugging | `554dc2b547a3` | `554dc2b547a3` | pass | 4.44 | 4.84 | 4.16 | 73% | 80% |
+| dsp-debugging | `554dc2b547a3` | `554dc2b547a3` | activated | 4.44 | 4.84 | 4.16 | 73% | 80% |
 | granular-synthesis | `fc0f3280f4ac` | `41e503ae5451` | baseline (not measured) | — | — | — | — | — |
 | pd-flavors | `337f1d11b579` | `dfec472f9f1c` | activated | 5.00 | 4.50 | 4.50 | 60% | 100% |
-| wavetables | `42a363f92b14` | `0cf6f136b95d` | activated | 4.25 | 5.00 | 4.25 | 100% | 75% |
+| wavetables | `fa9eefae5918` | `fa9eefae5918` | pass | 4.04 | 4.89 | 4.51 | 62% | 98% |
 | working-from-a-pd-file | `e891cc2f61f6` | `e891cc2f61f6` | activated | 4.50 | 4.90 | 4.50 | 69% | 64% |
 
 Per-question results, including the judge's explanations and any claim checks, are in the run's JSON output (`--output`) and the CI job summary. The generation and retrieval eval report is in [EVAL.md](EVAL.md).
@@ -23,5 +23,5 @@ Per-question results, including the judge's explanations and any claim checks, a
 - `dsp-debugging` at `554dc2b547a3` — activated 2026-11-28T22:51:55Z by wilsontr ([CI run](https://github.com/wilsontr/pd-chatbot/actions/runs/46198094471))
 - `granular-synthesis` at `41e503ae5451` — activated 2026-11-26T00:15:28Z by baseline
 - `pd-flavors` at `dfec472f9f1c` — activated 2026-11-28T01:33:49Z by wilsontr ([CI run](https://github.com/wilsontr/pd-chatbot/actions/runs/46093371333))
-- `wavetables` at `0cf6f136b95d` — activated 2026-11-27T17:27:22Z by local
+- `wavetables` at `fa9eefae5918` — activated 2026-11-29T02:42:41Z by wilsontr ([CI run](https://github.com/wilsontr/pd-chatbot/actions/runs/46216402813))
 - `working-from-a-pd-file` at `e891cc2f61f6` — activated 2026-11-28T04:59:18Z by wilsontr ([CI run](https://github.com/wilsontr/pd-chatbot/actions/runs/46109474101))

@@ -94,22 +94,31 @@
       }
     },
     "wavetables": {
-      "version": "0cf6f136b95d",
-      "digest": "0cf6f136b95d5d4b2515be48fc40a7f16d308cd356738e2d9d7ab5d228227de7",
-      "activated_at": "2026-11-27T17:27:22Z",
-      "activated_by": "local",
+      "version": "fa9eefae5918",
+      "digest": "fa9eefae5918434ea206f109cd2a08453c518bbc4e0e38dd0dfdcd26f33a57a3",
+      "activated_at": "2026-11-29T02:42:41Z",
+      "activated_by": "wilsontr",
       "metrics": {
-        "questions": 4,
-        "judged": 4,
-        "task_success_rate": 1.0,
-        "load_rate": 0.75,
-        "faithfulness_mean": 4.25,
-        "relevance_mean": 5.0,
-        "citation_correctness_mean": 4.25,
-        "avg_cost_usd": 0.001733,
-        "avg_latency_ms": 6399.9,
+        "questions": 15,
+        "trials": 3,
+        "answers": 45,
+        "judged": 45,
+        "task_success_rate": 0.6222,
+        "load_rate": 0.9778,
+        "faithfulness_mean": 4.04,
+        "relevance_mean": 4.89,
+        "citation_correctness_mean": 4.51,
+        "avg_cost_usd": 0.002268,
+        "avg_latency_ms": 7517.5,
         "model": "claude-haiku-5-5",
-        "judge_model": "claude-haiku-4-5"
+        "judge_model": "claude-haiku-4-5",
+        "ci": {
+          "run_id": "46216402813",
+          "run_url": "https://github.com/wilsontr/pd-chatbot/actions/runs/46216402813",
+          "workflow": "Skill eval gate",
+          "event": "workflow_dispatch",
+          "commit": "3e286150ca4cd487ad41aae9a0ca673499f8013e"
+        }
       }
     },
     "working-from-a-pd-file": {
