@@ -1,11 +1,11 @@
 ---
 id: TASK-5.45
 title: Lift granular-synthesis clear of the citation floor
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-11-28 02:48'
-updated_date: '2026-11-29 03:07'
+updated_date: '2026-11-29 03:29'
 labels:
   - agent
   - skills
@@ -23,9 +23,9 @@ granular-synthesis sits on the gate line: two CI runs of the same version gave c
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Two consecutive 3-trial CI runs both pass the gate
-- [ ] #2 gs-007 and gs-011 answers cite excerpts that support their claims
-- [ ] #3 The activation carries CI evidence
+- [x] #1 Two consecutive 3-trial CI runs both pass the gate
+- [x] #2 gs-007 and gs-011 answers cite excerpts that support their claims
+- [x] #3 The activation carries CI evidence
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -43,4 +43,12 @@ granular-synthesis sits on the gate line: two CI runs of the same version gave c
 <!-- SECTION:NOTES:BEGIN -->
 Under the fixed judge (TASK-5.47) gs-007 and gs-011 already cite correctly (citation 5/5 on a fresh answer); the task's low citations were the hidden-URL judge bug. gs-011 had missed the book's looping-samplers example (node33), which documents the scratch effect (B07) and samphold~ to control it (B08), and leaked 'the granular skill suggests'.
 Local 16 x 2: revision 1 (description, grounding rule, node33/phase-vocoder anchors) v9477f1: faithfulness 4.00 / 4.19 on two runs, citation 4.44 / 4.19, load 94% / 91% - so about 0.2 run-to-run noise. Revision 2 (procedure no longer states env~ units, load-before-DSP, cos~/overlap; anchors named only if retrieved; every number flagged) va35854d: faithfulness 4.22, relevance 4.91, citation 4.34, load 91%.
+
+Two consecutive CI gates on va35854d: 46218913031 faithfulness 4.31, relevance 4.79, citation 4.31, load 94%; 46219727754 faithfulness 4.21, relevance 4.81, citation 4.29, load 94%. Both pass; activation carries CI evidence (run 46219727754). gs-007/gs-011 citation across the six trials of each run: 4,5,5,4,4,5 and 5,5,4,3,4,5 (was 2/3/2 and 2/3/2 under the old judge) - 11 of 12 at 4 or above; the 3 is gs-011 run 2 trial 2. evaluation.skills --verify on main now passes: every pin has CI-gated evidence.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Rewrote the granular-synthesis skill: trigger-style description (load 52-56% -> 94%), a grounding rule, and the book's looping-samplers example (index offset, cos~ window, transposition rule, scratch effect, samphold~ nodoppler) and phase vocoder as search targets named only when retrieved; the procedure no longer states facts of its own and every number is flagged. Most of the original citation shortfall was the hidden-URL judge bug fixed in TASK-5.47. Verified by two consecutive CI gates (46218913031: 4.31/4.79/4.31; 46219727754: 4.21/4.81/4.29), activation with CI evidence, and a passing --verify.
+<!-- SECTION:FINAL_SUMMARY:END -->
