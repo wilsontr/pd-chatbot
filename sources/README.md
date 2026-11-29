@@ -27,3 +27,31 @@ and every chunk and excerpt label says so.
 `python parse_file_format.py` merges it into `parent_chunks.json` and
 `child_chunks.json` (idempotently), and `chunk.py` includes it in a full
 rebuild.
+
+## `pd_help_patches.json`
+
+Comments and message boxes from five help and example patches in the Pure Data
+distribution, at pure-data commit `bfa6db08d00a3eb73fb0ae37264391dc3dcad19c`:
+`doc/2.control.examples/15.array.pd`, `16.more.arrays.pd`,
+`doc/3.audio.examples/B01.wavetables.pd`, and the `tabosc4~` and `tabread4~`
+help patches in `doc/5.reference/`. Each section links to its patch at that
+commit.
+
+Copyright Miller Puckette and others, under the Standard Improved BSD License
+that covers all files of the software. The licence text is kept beside the
+source in [`pd_help_patches.LICENSE.txt`](pd_help_patches.LICENSE.txt), as the
+licence requires.
+
+Modified for this project (TASK-5.44): only comments and message boxes are kept,
+unescaped, in reading order; object boxes, wiring and layout are left out.
+Parenthesised notes that describe the surrounding patch, and three spelling
+fixes, are listed in the file's `modifications` field. Nothing is added that
+the patches do not say.
+
+The object reference names the `sinesum` and `cosinesum` array methods but never
+shows their messages, the table size they produce, or how a `;` message box
+reaches an array. Wavetable answers built from those facts had nothing to cite.
+
+`python parse_pd_help.py` merges it into `parent_chunks.json` and
+`child_chunks.json`, replacing its earlier chunks in place, and `chunk.py`
+includes it in a full rebuild.

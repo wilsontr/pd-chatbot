@@ -48,7 +48,7 @@ def test_merge_is_idempotent_and_leaves_other_sources_alone(tmp_path):
 
 
 def test_excerpts_are_labelled_by_source():
-    assert set(SOURCE_LABELS) == {"msp_manual", "iem_reference", "puckette_book", SOURCE}
+    assert set(SOURCE_LABELS) == {"msp_manual", "iem_reference", "puckette_book", SOURCE, "pd_help"}
     text = format_excerpts([{"source": SOURCE, "heading_path": "h", "text": "t", "url": "u"},
                             {"source": "puckette_book", "heading_path": "b", "text": "t", "url": "v"}])
     assert "[Unofficial Pd 0.37 file format specification: h]" in text

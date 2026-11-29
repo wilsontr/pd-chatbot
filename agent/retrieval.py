@@ -337,6 +337,7 @@ SOURCE_LABELS = {
     "iem_reference": "IEM Object Reference",
     "puckette_book": "Puckette, Theory and Technique of Electronic Music",
     "pd_file_format": "Unofficial Pd 0.37 file format specification",
+    "pd_help": "Pd help patches",
 }
 
 

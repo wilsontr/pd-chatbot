@@ -7,6 +7,18 @@ logger = logging.getLogger(__name__)
 def log(msg):
     logger.info(msg)
 
+def replace_source(chunks: list[dict], source: str, new: list[dict]) -> list[dict]:
+    """``chunks`` with ``source``'s chunks swapped for ``new``, in the same place.
+
+    Keeps a re-merge of one stored source from reordering the others, so each
+    merge is idempotent on the committed files. New sources go at the end.
+    """
+    positions = [i for i, c in enumerate(chunks) if c.get("source") == source]
+    at = positions[0] if positions else len(chunks)
+    rest = [c for c in chunks if c.get("source") != source]
+    return rest[:at] + new + rest[at:]
+
+
 def split_text(text, max_chars=600, overlap_chars=100):
     """Split text into overlapping chunks, preferring sentence boundaries."""
     if len(text) <= max_chars:
@@ -148,6 +160,10 @@ if __name__ == "__main__":
     ff_parents, ff_children = file_format_chunks(load_source())
     parent_chunks += ff_parents
     child_chunks += ff_children
+    from parse_pd_help import help_chunks, load_source as load_help
+    help_parents, help_children = help_chunks(load_help())
+    parent_chunks += help_parents
+    child_chunks += help_children
     log(f"  {len(child_chunks)} child chunks, {len(parent_chunks)} parent chunks")
 
     log("Writing child_chunks.json...")
@@ -163,3 +179,4 @@ if __name__ == "__main__":
     log(f"  IEM object entries: {sum(1 for c in child_chunks if c['source'] == 'iem_reference')}")
     log(f"  Puckette book chunks: {sum(1 for c in child_chunks if c['source'] == 'puckette_book')}")
     log(f"  File-format spec chunks: {sum(1 for c in child_chunks if c['source'] == 'pd_file_format')}")
+    log(f"  Pd help patch chunks: {sum(1 for c in child_chunks if c['source'] == 'pd_help')}")

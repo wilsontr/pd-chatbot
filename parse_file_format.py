@@ -20,7 +20,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-from chunk import split_text
+from chunk import replace_source, split_text
 
 SOURCE = "pd_file_format"
 SOURCE_FILE = Path(__file__).parent / "sources" / "pd_file_format.json"
@@ -64,11 +64,10 @@ def file_format_chunks(doc: dict[str, Any]) -> tuple[list[dict], list[dict]]:
 
 
 def merge(parents_path: Path, children_path: Path, doc: dict[str, Any]) -> tuple[int, int]:
-    parents = [c for c in json.loads(parents_path.read_text()) if c.get("source") != SOURCE]
-    children = [c for c in json.loads(children_path.read_text()) if c.get("source") != SOURCE]
     new_parents, new_children = file_format_chunks(doc)
-    parents_path.write_text(json.dumps(parents + new_parents, indent=2))
-    children_path.write_text(json.dumps(children + new_children, indent=2))
+    for path, new in ((parents_path, new_parents), (children_path, new_children)):
+        chunks = replace_source(json.loads(path.read_text()), SOURCE, new)
+        path.write_text(json.dumps(chunks, indent=2))
     return len(new_parents), len(new_children)
 
 
