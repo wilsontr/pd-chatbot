@@ -1,11 +1,11 @@
 ---
 id: TASK-5.37
 title: Gate the baseline skills and check activation on main
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-11-27 21:20'
-updated_date: '2026-11-28 02:48'
+updated_date: '2026-11-29 03:50'
 labels:
   - agent
   - skills
@@ -35,8 +35,8 @@ Five of the six skills (abstractions-and-dollar-zero, dsp-debugging, granular-sy
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Every activated skill has gated evidence recorded in skills/activation.json, or is deactivated with a recorded reason
-- [ ] #2 wavetables is re-gated in CI and its evidence replaces the local one
+- [x] #1 Every activated skill has gated evidence recorded in skills/activation.json, or is deactivated with a recorded reason
+- [x] #2 wavetables is re-gated in CI and its evidence replaces the local one
 - [x] #3 A check on main fails when skills/activation.json pins a version that has no CI-gated evidence or does not match its snapshot
 <!-- AC:END -->
 
@@ -60,4 +60,12 @@ Known gap: a squash merge whose message includes the bot's '[skip ci]' line skip
 CI gate run 46093371333 (workflow_dispatch on main, db48672, all six skills): pd-flavors passed and was recorded with CI evidence (commit 4638af2). Failed: abstractions-and-dollar-zero (load 40%), dsp-debugging (faithfulness 3.80, citation 3.20), granular-synthesis (relevance 4.40), wavetables (faithfulness 3.00), working-from-a-pd-file (load 0%). Compared with the local preview, abstractions-and-dollar-zero and wavetables flipped pass->fail and pd-flavors fail->pass: on 4-5 question slices the gate decision is mostly noise. --verify on main now fails on the five remaining pins. AC1 and AC2 stay open pending the user's decision (deactivate, or enlarge the slices / run more trials first).
 
 After TASK-5.40 (15+ x 3 trials, runs 46095333752 and 46098822877): only pd-flavors (old version) has CI evidence. The failures are now stable measurements, not noise: working-from-a-pd-file is almost never loaded (9%), abstractions-and-dollar-zero and dsp-debugging load just under 50%, dsp-debugging citation 3.38, wavetables faithfulness 3.82, granular-synthesis citation 3.98 (passed at >= 4 in the previous run). skills-check still fails on main. Next step is the user's: improve the failing skills, or deactivate them.
+
+All six pins carry metrics.ci evidence from Skill eval gate runs: abstractions-and-dollar-zero 46111406363, dsp-debugging 46198094471, granular-synthesis 46219727754, pd-flavors 46093371333, wavetables 46216402813 (replaces the local activation), working-from-a-pd-file 46109474101; none deactivated. Skill activation check dispatched on main at 7d8f85a passed (run 46222091346); earlier failures on main (220da07 ... c2bcd5e) were correct, each before the last baseline/local pin was replaced. Note: the gate's own activation commits carry [skip ci], so the check next runs on the following push that touches skills/ or on dispatch.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Every skill served from skills/activation.json now has evidence from a CI Skill eval gate run, and a check on main and on pull requests fails when a pin lacks it or its snapshot does not match. Got there by moving the gate into CI with recorded run evidence, verify/deactivate tooling, larger golden slices with 3 pooled trials (TASK-5.40), and per-skill fixes (TASK-5.41-5.45, plus the judge fix TASK-5.47). Verified with evaluation.skills --verify locally and the Skill activation check on main (run 46222091346).
+<!-- SECTION:FINAL_SUMMARY:END -->
