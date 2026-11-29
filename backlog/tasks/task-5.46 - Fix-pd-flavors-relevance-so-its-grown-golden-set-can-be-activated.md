@@ -1,9 +1,11 @@
 ---
 id: TASK-5.46
 title: Fix pd-flavors relevance so its grown golden set can be activated
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-11-28 02:48'
+updated_date: '2026-11-29 04:14'
 labels:
   - agent
   - skills
@@ -25,3 +27,20 @@ The version with the 15-question golden set fails relevance (4.38, floor 4.5) in
 - [ ] #2 No golden question returns no context in most trials
 - [ ] #3 The new version passes the CI gate and its activation carries CI evidence
 <!-- AC:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Trigger-style description (mtof~, expr, cyclone, ELSE/zexy, DAW plugin, old Pd-extended patches).
+2. Always search (1.4 Other flavors + the Vanilla topic); caveat is one sentence, followed by the mechanism that applies and concrete checks.
+3. Direct test for 'does X work in fork Y' (create the box, read the console).
+4. Flagged general-knowledge background on Pd-L2Ork/Purr Data and PlugData's bundled libraries, nothing further.
+5. Local 15 x 2, then CI gate.
+<!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Retrieval check: flavor-005-style and fork queries all return context (manual 1.4, Externals 4.1, 3.3 audio, the mtof~ page), so the earlier no-context trials were the agent not searching.
+Local 15 x 2: revision 1 (description, always-search, actionable checks) vfd77c5: faithfulness 4.90, relevance 4.53, citation 4.70, load 100%; low relevance on flavor-009 (what Pd-L2Ork is), 001, 013. Revision 2 (+ create-the-box test, flagged fork background) vb7dca30: faithfulness 4.77, relevance 4.77, citation 4.67, load 100%; every answer retrieved context. Remaining 3s: flavor-010 (Purr Data's Preferences menu, which no source covers) and flavor-001 t1.
+<!-- SECTION:NOTES:END -->

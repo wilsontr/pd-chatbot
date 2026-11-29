@@ -1,6 +1,6 @@
 ---
 name: pd-flavors
-description: Pd Vanilla vs Purr Data, Pd-L2Ork, PlugData and Pd-extended — answering version- and flavor-specific questions without guessing at another distribution's behaviour.
+description: Use when a question names a Pd flavor or distribution (Vanilla, Purr Data, Pd-L2Ork, PlugData, Pd-extended), asks which Pd to install or whether Pd runs in a DAW, asks whether an object such as [expr], [mtof~] or a [cyclone] object is built in or an external, how to install a library like ELSE or zexy, or why a patch works on one machine or an old Pd-extended patch shows objects that couldn't be created.
 ---
 
 # Pd flavors: Vanilla, Purr Data, Pd-L2Ork, PlugData, Pd-extended
@@ -27,6 +27,56 @@ Puckette — "Pd Vanilla" — and that:
 Purr Data and Pd-L2Ork are forks of Pd. If you name them, present that as
 context: the excerpts do not describe their internals, their menus, or which
 objects they bundle.
+
+## Always search, then answer usefully
+
+Run `search_docs` on every flavor question — at least "Pd flavors forks
+Vanilla" (manual 1.4, Other flavors) plus the Vanilla topic the question is
+really about (an object by `object_names`, externals and libraries, paths,
+audio settings). Never answer from this file alone.
+
+The caveat "the docs I have cover Vanilla" is **one sentence**, never the
+answer. Every answer about a fork the docs don't cover must also give the user
+something to do:
+
+- **The mechanism that does apply.** Forks mainly change the GUI and bundle
+  externals (1.4), so most problems are a missing external, a search path, or a
+  GUI difference. Explain the Vanilla side from its excerpts: the Externals
+  chapter (4.1, libraries; 4.4.2 `[declare]`), Path and startup (3.4), Testing
+  and configuring audio and MIDI (3.3), the object's reference page.
+- **What to check, in order:** the Pd window/console for "couldn't create"
+  lines naming the missing objects; whether each one has a page in the object
+  reference (Vanilla) or comes from a library; the library's install and path;
+  then the fork's own documentation, help menu or community for its menus.
+- **For a fork's menu or setting** (Purr Data preferences, PlugData's plugin
+  setup): say what that setting controls in Vanilla, with its excerpt (audio
+  device, sample rate, block size in 3.3), and that the fork's menu location
+  may differ — without naming a menu path you have not retrieved.
+
+- **"Does object X work in flavor Y?"** Answer with the direct test: put
+  `[X]` in an object box in that flavor and look at whether it creates (a
+  dashed border and a "couldn't create" line in the Pd window mean it did not).
+  Then say what the docs establish: whether X has a Vanilla reference page, and
+  that forks track Vanilla at their own pace (1.4), so a fork may lack an
+  object Vanilla added recently.
+
+## Well-known background you may give, flagged
+
+The docs only call these forks. When the user asks what a fork *is*, give this
+background, saying in the same sentence that it is general knowledge, not from
+the Pd documentation, and attach no citation to it:
+
+- **Pd-L2Ork** was a fork of Pd-extended made at Virginia Tech for its laptop
+  orchestra (L2Ork). **Purr Data** began as Pd-L2Ork 2.0: the same lineage with
+  a rewritten, cross-platform GUI built on web technology (nw.js). So Purr Data
+  is the successor of Pd-L2Ork, and both inherit Pd-extended's bundled
+  libraries rather than tracking Vanilla release by release.
+- **PlugData** bundles external libraries, notably ELSE and cyclone. A PlugData
+  patch opens in Vanilla when it uses only Vanilla objects, or when those
+  libraries are installed in Vanilla and on its path.
+
+Do not go beyond these points — no version numbers, menu paths or object lists
+for a fork.
 
 ## Procedure
 
@@ -64,8 +114,9 @@ objects they bundle.
 
 ## How to answer
 
-State the flavor assumption in one line, give the answer that the documentation
-supports, and mark the fork-specific part as unverified. When the excerpts do
-not cover a flavor, say so plainly instead of filling the gap — an honest "the
-Pd docs I have cover Vanilla; check Purr Data's own docs for that menu" is a
-better answer than a plausible guess.
+Answer the question directly in the first sentence — yes/no, which to pick and
+why, or the most likely cause. Then give the documented support, then the
+checks above. Put the flavor caveat in one sentence where it applies, and mark
+only the fork-specific part as unverified. Never invent a fork's menu, object
+or default, but never stop at "check its docs" either: say what to look for
+when they do.
