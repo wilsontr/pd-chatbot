@@ -1,11 +1,11 @@
 ---
 id: TASK-5.44
 title: Fix wavetables answers that state more than their excerpts support
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-11-28 02:48'
-updated_date: '2026-11-29 02:31'
+updated_date: '2026-11-29 02:44'
 labels:
   - agent
   - skills
@@ -24,9 +24,9 @@ Fails faithfulness (3.82, floor 4) in CI run 46095333752. The low scores come fr
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Answers that use the fill loop, the read-back check or message syntax not shown in an excerpt flag them as the assistant's construction
-- [ ] #2 p_14 in the with-execution patch eval still passes (3 trials)
-- [ ] #3 The skill passes the CI gate (faithfulness >= 4) and its activation carries CI evidence
+- [x] #1 Answers that use the fill loop, the read-back check or message syntax not shown in an excerpt flag them as the assistant's construction
+- [x] #2 p_14 in the with-execution patch eval still passes (3 trials)
+- [x] #3 The skill passes the CI gate (faithfulness >= 4) and its activation carries CI evidence
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -50,4 +50,12 @@ Diagnosis (inspected wt-005/wt-010 answers with their retrieved chunks): (a) the
 User chose to index the array methods. Added sources/pd_help_patches.json (comments and message boxes of 15.array.pd, 16.more.arrays.pd, B01.wavetables.pd, tabosc4~-help.pd, tabread4~-help.pd at pure-data bfa6db0; BSD, licence text stored beside it), parse_pd_help.py (5 parents, 25 children), wired into chunk.py, SOURCE_LABELS and the frontend type. Both stored-source merges now replace a source's chunks in place (chunk.replace_source), so re-merging one no longer reorders the other. Retrieval check: sinesum/semicolon/guard-point/tabread4~ queries all return pd_help chunks in the top 5.
 Local 15 x 2 with the new corpus and skill: faithfulness 4.40, relevance 4.83, citation 4.20, load 93% (from 3.67-3.80). Remaining low: wt-005/015 (the fill loop and read-back check, flagged but still docked) and wt-001 t1, where the judge wrongly says tabosc4~'s argument is a frequency.
 p_14 with execution, 3 trials, SKILLS_ACTIVATION=off (working-folder skill): 3/3.
+
+CI gate 46216402813 (15 x 3): faithfulness 4.04, relevance 4.89, citation 4.51, load 98% -> pass; activated vfa9eefae5918 with metrics.ci evidence (ba73d65). AC1 checked on the gate artifact: every answer that uses the fill loop or the read-back check (wt-005, 013, 015, all trials) labels it as the assistant's construction. Faithfulness clears the floor by 0.04: wt-015 (read-back check, 3/4/2) and wt-005/013 (fill loop) are still docked although flagged, the judge behaviour noted earlier.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Wavetables answers had nothing to cite for the sinesum message form, the resulting table size or the ; message to an array, because the corpus only named those methods. Indexed the comments and message boxes of five Pd help/example patches (BSD, pinned to pure-data bfa6db0) as the pd_help source, and rewrote the skill to cite them, flag its own constructions (fill loop, read-back check) inline without citations, and load on more wavetable questions. Stored-source merges now replace in place. Verified: CI skill gate 46216402813 faithfulness 4.04 / relevance 4.89 / citation 4.51 / load 98%, activation with CI evidence; p_14 with execution 3/3 using the working-folder skill; full test suite 959 passed.
+<!-- SECTION:FINAL_SUMMARY:END -->
