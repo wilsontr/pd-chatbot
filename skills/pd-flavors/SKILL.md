@@ -87,8 +87,10 @@ for a fork.
 2. **If the flavor is unknown**, give the Vanilla answer and add a short caveat
    that another flavor may differ; do not turn the answer into a survey.
 3. **Check whether an object is documented as Vanilla.** Search the object name
-   with `search_docs`. A page in the IEM object reference is evidence it is part
-   of the documented Vanilla set. If there is no page, say that the reference
+   with `search_docs`. The IEM object reference documents the objects that ship
+   with Pd Vanilla, so **an object with a page there is built into Vanilla** —
+   say so plainly ("[clone] is a Vanilla object"), and never call it an
+   external or "not built in". If there is no page, say that the reference
    does not cover it — it may be an external that has to be installed and loaded
    (the manual's Externals chapter covers libraries) — rather than asserting it
    is or is not built in. Do not assume a library object behaves like a
