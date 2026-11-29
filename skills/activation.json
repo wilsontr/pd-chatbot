@@ -60,28 +60,28 @@
     "granular-synthesis": {
       "version": "a35854d402cd",
       "digest": "a35854d402cd38901c7041007486d2e50d4fd0984d6c59cc3ebacda930fb811d",
-      "activated_at": "2026-11-29T03:17:38Z",
+      "activated_at": "2026-11-29T03:27:39Z",
       "activated_by": "wilsontr",
       "metrics": {
         "questions": 16,
         "trials": 3,
         "answers": 48,
         "judged": 48,
-        "task_success_rate": 0.6875,
+        "task_success_rate": 0.75,
         "load_rate": 0.9375,
-        "faithfulness_mean": 4.31,
-        "relevance_mean": 4.79,
-        "citation_correctness_mean": 4.31,
-        "avg_cost_usd": 0.002218,
-        "avg_latency_ms": 8572.1,
+        "faithfulness_mean": 4.21,
+        "relevance_mean": 4.81,
+        "citation_correctness_mean": 4.29,
+        "avg_cost_usd": 0.002116,
+        "avg_latency_ms": 8150.5,
         "model": "claude-haiku-5-5",
         "judge_model": "claude-haiku-4-5",
         "ci": {
-          "run_id": "46218913031",
-          "run_url": "https://github.com/wilsontr/pd-chatbot/actions/runs/46218913031",
+          "run_id": "46219727754",
+          "run_url": "https://github.com/wilsontr/pd-chatbot/actions/runs/46219727754",
           "workflow": "Skill eval gate",
           "event": "workflow_dispatch",
-          "commit": "c2bcd5e2a0f245464e875c55050dbcce75280d82"
+          "commit": "49085dfb3bb2932ea24cfdd1331b81296706da7c"
         }
       }
     },
