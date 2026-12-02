@@ -3,6 +3,15 @@
 .env.local
 venv/
 
+.agents
+.tmp
+
+# Local preview/dev-server config (points at .tmp/, holds dev keys)
+.claude/launch.json
+
+# TypeScript incremental build caches
+*.tsbuildinfo
+
 # Generated data files — rebuild artifacts (not needed at runtime)
 parsed_manual.json
 parsed_object_reference.json

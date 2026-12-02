@@ -21,6 +21,11 @@ export function EmptyState({ onSuggest }: { onSuggest: (s: string) => void }) {
              className="underline underline-offset-2 hover:text-foreground transition-colors">
             IEM Object Reference
           </a>
+          {', '}
+          <a href="https://github.com/pure-data/pure-data/tree/0.57-0/doc/5.reference" target="_blank" rel="noreferrer"
+             className="underline underline-offset-2 hover:text-foreground transition-colors">
+            Pd 0.57 help files
+          </a>
           {', and '}
           <a href="http://msp.ucsd.edu/techniques.htm" target="_blank" rel="noreferrer"
              className="underline underline-offset-2 hover:text-foreground transition-colors">

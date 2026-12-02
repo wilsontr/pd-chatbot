@@ -32,7 +32,7 @@ Numbers: [EVAL_BASELINE.md](docs/EVAL_BASELINE.md) (the multi-trial comparison) 
 
 ## Sources
 
-The corpus is built from four sources:
+The corpus is built from six sources:
 
 | Source | Content |
 |---|---|
@@ -41,6 +41,7 @@ The corpus is built from four sources:
 | [The Theory and Techniques of Electronic Music](http://msp.ucsd.edu/techniques.htm) (Miller Puckette) | Synthesis technique implementation in Pd: FM, waveshaping, filters, delay networks, granular synthesis, and more |
 | [Unofficial Pd v0.37 file format specification](https://puredata.info/docs/developer/PdFileFormat) (Asselbergs and Sietsma, 2004; GNU FDL 1.2) | The `.pd` patch file format: records, wiring, canvases and subpatches, arrays, number and message boxes. Unofficial and written for Pd 0.37; stored in [`sources/`](sources/README.md) and merged by `parse_file_format.py` |
 | [Pd help and example patches](https://github.com/pure-data/pure-data/tree/master/doc) (Miller Puckette and others; BSD) | The array messages (`sinesum`, `cosinesum`, `resize`, `const`, `normalize`), sending to an array with a `;` message box, wavetable table sizes, and the `[tabread4~]` index range — the comments and messages of five patches, pinned to a pure-data commit; stored in [`sources/`](sources/README.md) and merged by `parse_pd_help.py` |
+| [Pd 0.57 reference help patches](https://github.com/pure-data/pure-data/tree/0.57-0/doc/5.reference) (Miller Puckette and others; BSD) | Reference entries for current vanilla objects the IEM Object Reference has no page for — `snake~`, `siginfo~`, the signal comparisons, `list foreach`/`join`/`unjoin`, `pointer`, `setsize`, `tabread4`, the GUI objects, message and atom boxes — taken from the help patches at the `0.57-0` tag, the latest Pd version the corpus covers; stored in [`sources/`](sources/README.md) and merged by `parse_pd_reference_help.py` |
 
 ## How It Works
 
