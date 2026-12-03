@@ -58,30 +58,30 @@
       }
     },
     "granular-synthesis": {
-      "version": "a35854d402cd",
-      "digest": "a35854d402cd38901c7041007486d2e50d4fd0984d6c59cc3ebacda930fb811d",
-      "activated_at": "2026-11-29T03:27:39Z",
+      "version": "5108d6bd64ea",
+      "digest": "5108d6bd64eac300731ebf8c15b1ddb9f2036ab76b2ee5659564a3e922dbf23c",
+      "activated_at": "2026-11-29T19:36:38Z",
       "activated_by": "wilsontr",
       "metrics": {
         "questions": 16,
         "trials": 3,
         "answers": 48,
         "judged": 48,
-        "task_success_rate": 0.75,
-        "load_rate": 0.9375,
-        "faithfulness_mean": 4.21,
-        "relevance_mean": 4.81,
-        "citation_correctness_mean": 4.29,
-        "avg_cost_usd": 0.002116,
-        "avg_latency_ms": 8150.5,
+        "task_success_rate": 0.6458,
+        "load_rate": 0.9167,
+        "faithfulness_mean": 4.0,
+        "relevance_mean": 4.79,
+        "citation_correctness_mean": 4.31,
+        "avg_cost_usd": 0.002428,
+        "avg_latency_ms": 8873.5,
         "model": "claude-haiku-5-5",
         "judge_model": "claude-haiku-4-5",
         "ci": {
-          "run_id": "46219727754",
-          "run_url": "https://github.com/wilsontr/pd-chatbot/actions/runs/46219727754",
+          "run_id": "46300846627",
+          "run_url": "https://github.com/wilsontr/pd-chatbot/actions/runs/46300846627",
           "workflow": "Skill eval gate",
-          "event": "workflow_dispatch",
-          "commit": "49085dfb3bb2932ea24cfdd1331b81296706da7c"
+          "event": "pull_request",
+          "commit": "112a1f357f45551ca67c0e141905bd420afb6104"
         }
       }
     },
